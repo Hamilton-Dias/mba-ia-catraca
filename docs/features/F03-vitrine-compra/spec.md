@@ -35,7 +35,10 @@ e o passo 15 do fluxo do avaliador (`e2e/evaluator-flow.mjs`) rodado várias vez
 - Interface `charge(client, { ticketId, cardNumber })`. Modo `simulated` (padrão, sem chave): decide resultado e atraso pelo final:
   `0001` aprova 2–5 s; `0002` recusa 2–5 s; `0003` aprova 30–40 s; `0004` recusa 30–40 s; outro final recusa 2–5 s.
   O atraso é sorteado no intervalo e multiplicado por `GATEWAY_DELAY_SCALE` (padrão 1; testes 0.01).
-- A "resposta" é persistida em `gateway_charges.respond_at`; um job (`gateway-dispatcher`, a cada 250 ms) pega as vencidas com
+- O atraso é sorteado em `[mín, máx − 700 ms]` (`DELIVERY_HEADROOM_MS`): a folga cobre o intervalo do despachante (100 ms) e a
+  leitura, para que o status já esteja atualizado **dentro** do limite do brief quando observado (correção após a 1ª avaliação, que
+  mediu 5,2 s em 7,5% das compras 0001 com o sorteio em `[2 s, 5 s]` e polling de 250 ms).
+- A "resposta" é persistida em `gateway_charges.respond_at`; um job (`gateway-dispatcher`, a cada 100 ms) pega as vencidas com
   `FOR UPDATE SKIP LOCKED`, marca `delivered_at` e aplica `applyGatewayResult` — **sobrevive a reinício** da app.
 - `applyGatewayResult`: `UPDATE tickets SET status = 'confirmed'|'declined' WHERE id = $1 AND status = 'pending'`.
   Só ingresso pendente muda: é o que garante que resposta tardia não reverte cancelamento (R11, F06).
