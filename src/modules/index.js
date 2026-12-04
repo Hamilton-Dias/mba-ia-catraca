@@ -2,5 +2,6 @@
 import auth from './auth/index.js';
 import events from './events/index.js';
 import sales from './sales/index.js';
+import checkin from './checkin/index.js';
 
-export const modules = [auth, events, sales];
+export const modules = [auth, events, sales, checkin];
