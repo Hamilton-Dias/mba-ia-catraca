@@ -1,6 +1,6 @@
 {
   "project": "catraca",
-  "updatedAt": "2026-12-04T11:12:51Z",
+  "updatedAt": "2026-12-04T11:18:38Z",
   "prd": "docs/prd.md",
   "features": [
     {
@@ -61,10 +61,10 @@
       "id": "F07",
       "name": "Painel do evento",
       "wave": "W6",
-      "status": "planned",
+      "status": "done",
       "branch": "feature/F07-painel",
-      "pr": null,
-      "latestEvaluation": null
+      "pr": "https://github.com/Hamilton-Dias/mba-ia-catraca/pull/7",
+      "latestEvaluation": "docs/features/F07-painel/evaluations/2026-12-04-1117-aprovado.md"
     }
   ]
 }
