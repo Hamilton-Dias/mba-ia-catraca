@@ -43,7 +43,7 @@
       "id": "F05",
       "name": "Check-in",
       "wave": "W4",
-      "status": "planned",
+      "status": "in_review",
       "branch": "feature/F05-check-in",
       "pr": null,
       "latestEvaluation": null
