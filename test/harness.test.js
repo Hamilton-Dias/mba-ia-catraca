@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { setupTestApp } from './helpers.js';
 import { parseReaisToCents, formatCents } from '../src/lib/money.js';
 import { parseLocalDateTime, toApiDateTime, formatDateTime } from '../src/lib/dates.js';
-import { escapeHtml } from '../src/lib/html.js';
+import { escapeHtml, html } from '../src/lib/html.js';
 
 test('health responde ok', async () => {
   const t = await setupTestApp();
@@ -38,4 +38,9 @@ test('datas: horário de Brasília na entrada e na API', () => {
 
 test('html escapa conteúdo', () => {
   assert.equal(escapeHtml('<b>"x"</b>'), '&lt;b&gt;&quot;x&quot;&lt;/b&gt;');
+});
+
+test('html aninhado não é escapado duas vezes, mas valores continuam escapados', () => {
+  const inner = html`<p>${'<x>'}</p>`;
+  assert.equal(String(html`<div>${inner}${[inner, inner]}</div>`), '<div><p>&lt;x&gt;</p><p>&lt;x&gt;</p><p>&lt;x&gt;</p></div>');
 });
