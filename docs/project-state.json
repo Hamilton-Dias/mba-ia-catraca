@@ -1,6 +1,6 @@
 {
   "project": "catraca",
-  "updatedAt": "2026-12-04T11:01:22Z",
+  "updatedAt": "2026-12-04T11:07:39Z",
   "prd": "docs/prd.md",
   "features": [
     {
@@ -34,10 +34,10 @@
       "id": "F04",
       "name": "API de parceiros",
       "wave": "W4",
-      "status": "planned",
+      "status": "done",
       "branch": "feature/F04-api-parceiros",
-      "pr": null,
-      "latestEvaluation": null
+      "pr": "https://github.com/Hamilton-Dias/mba-ia-catraca/pull/4",
+      "latestEvaluation": "docs/features/F04-api-parceiros/evaluations/2026-12-04-1106-aprovado.md"
     },
     {
       "id": "F05",

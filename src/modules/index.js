@@ -2,5 +2,6 @@
 import auth from './auth/index.js';
 import events from './events/index.js';
 import sales from './sales/index.js';
+import partnerApi from './partner-api/index.js';
 
-export const modules = [auth, events, sales];
+export const modules = [auth, events, sales, partnerApi];
