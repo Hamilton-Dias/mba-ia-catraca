@@ -42,7 +42,7 @@ export function eventsRouter(pool) {
   r.get('/organizer/events/:id', async (req, res) => {
     const event = await loadOwnedEventOr404(pool, req, res);
     if (!event) return;
-    const notice = { saved: 'Alterações salvas', published: 'Evento publicado' }[req.query.ok];
+    const notice = { saved: 'Alterações salvas', published: 'Evento publicado', cancelled: 'Evento cancelado' }[req.query.ok];
     await renderManagePage(req, res, { pool, event, notice });
   });
 
