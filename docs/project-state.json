@@ -1,6 +1,6 @@
 {
   "project": "catraca",
-  "updatedAt": "2026-12-04T11:08:19Z",
+  "updatedAt": "2026-12-04T11:12:51Z",
   "prd": "docs/prd.md",
   "features": [
     {
@@ -52,10 +52,10 @@
       "id": "F06",
       "name": "Cancelamento de evento",
       "wave": "W5",
-      "status": "planned",
+      "status": "done",
       "branch": "feature/F06-cancelamento",
-      "pr": null,
-      "latestEvaluation": null
+      "pr": "https://github.com/Hamilton-Dias/mba-ia-catraca/pull/6",
+      "latestEvaluation": "docs/features/F06-cancelamento/evaluations/2026-12-04-1111-aprovado.md"
     },
     {
       "id": "F07",
