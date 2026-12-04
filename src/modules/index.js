@@ -5,5 +5,6 @@ import sales from './sales/index.js';
 import partnerApi from './partner-api/index.js';
 import checkin from './checkin/index.js';
 import cancellation from './cancellation/index.js';
+import dashboard from './dashboard/index.js';
 
-export const modules = [auth, events, sales, partnerApi, checkin, cancellation];
+export const modules = [auth, events, sales, partnerApi, checkin, cancellation, dashboard];
