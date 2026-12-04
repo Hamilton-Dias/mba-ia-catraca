@@ -19,5 +19,5 @@
   garantem que um ingresso confirmado concorrentemente entre 2 e 3 ainda vira `refunded`.
 - **Irreversível**: `edit` e `publish` rejeitam evento cancelado (422 `Evento cancelado não pode ser alterado`) — checagem no serviço de F02,
   não só no template. A página de gestão troca o formulário de edição e o botão publicar por `Evento cancelado`.
-- **Check-in (R10.2)**: implementa o hook `isEventCancelled` de F05 → `Evento cancelado`. O campo continua visível (o brief permite).
+- **Check-in (R10.2)**: F05 já lê `cancelled_at` em `isEventCancelled`; basta F06 preencher a coluna → `Evento cancelado`. O campo continua visível (o brief permite).
 - Lista do organizador mostra status `Cancelado`.

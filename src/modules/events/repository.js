@@ -4,8 +4,8 @@ import { newId } from '../../lib/ids.js';
  * Predicado "à venda" (R02): publicado e não cancelado. Toda listagem pública
  * (vitrine, API de parceiros) e a compra DEVEM usá-lo. Alias da tabela: `e`.
  */
-export const ON_SALE_SQL = `e.status = 'published'`;
-export const isOnSale = (event) => event.status === 'published';
+export const ON_SALE_SQL = `(e.status = 'published' AND e.cancelled_at IS NULL)`;
+export const isOnSale = (event) => event.status === 'published' && !event.cancelled_at;
 
 export async function createEvent(db, organizerId, v) {
   const { rows } = await db.query(
