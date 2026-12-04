@@ -1,6 +1,6 @@
 {
   "project": "catraca",
-  "updatedAt": "2026-12-04T11:07:39Z",
+  "updatedAt": "2026-12-04T11:08:19Z",
   "prd": "docs/prd.md",
   "features": [
     {
@@ -43,10 +43,10 @@
       "id": "F05",
       "name": "Check-in",
       "wave": "W4",
-      "status": "planned",
+      "status": "done",
       "branch": "feature/F05-check-in",
-      "pr": null,
-      "latestEvaluation": null
+      "pr": "https://github.com/Hamilton-Dias/mba-ia-catraca/pull/5",
+      "latestEvaluation": "docs/features/F05-check-in/evaluations/2026-12-04-1106-aprovado.md"
     },
     {
       "id": "F06",
