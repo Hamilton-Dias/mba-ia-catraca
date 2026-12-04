@@ -20,6 +20,18 @@ export function simulatedDecision(cardNumber) {
 
 export const CARD_RE = /^\d{16}$/;
 
+/**
+ * Folga reservada no fim de cada intervalo para o despacho (polling) e a leitura do status:
+ * o atraso sorteado fica em [min, max − folga], então a resposta é OBSERVÁVEL antes do limite
+ * do brief (ex.: 0001 confirmado em até 5 s contados da compra), e nunca antes do mínimo.
+ */
+export const DELIVERY_HEADROOM_MS = 700;
+
+export function sampleDelayMs(decision, delayScale = 1) {
+  const upper = Math.max(decision.minMs, decision.maxMs - DELIVERY_HEADROOM_MS);
+  return Math.round((decision.minMs + randomInt(upper - decision.minMs + 1)) * delayScale);
+}
+
 export function createSimulatedGateway({ delayScale = 1 } = {}) {
   return {
     mode: 'simulated',
@@ -29,8 +41,7 @@ export function createSimulatedGateway({ delayScale = 1 } = {}) {
      */
     async charge(client, { ticketId, cardNumber }) {
       const d = simulatedDecision(cardNumber);
-      // Intervalo fechado, mantido dentro dos limites mesmo após escalar.
-      const delayMs = Math.round((d.minMs + randomInt(d.maxMs - d.minMs + 1)) * delayScale);
+      const delayMs = sampleDelayMs(d, delayScale);
       await client.query(
         `INSERT INTO gateway_charges (id, ticket_id, card_last4, outcome, respond_at)
          VALUES ($1, $2, $3, $4, now() + ($5::text || ' milliseconds')::interval)`,
@@ -72,7 +83,7 @@ export async function deliverDueCharges(pool, limit = 100) {
 
 export const gatewayDispatcherJob = {
   name: 'gateway-dispatcher',
-  start({ pool }, intervalMs = 250) {
+  start({ pool }, intervalMs = 100) {
     let running = false;
     const timer = setInterval(async () => {
       if (running) return;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { setupTestApp, loginAs, createEventViaUi } from './helpers.js';
 import { purchaseTicket, SoldOutError, InvalidRequestError, EventNotAvailableError } from '../src/modules/sales/purchase-service.js';
-import { simulatedDecision, deliverDueCharges, applyGatewayResult, gatewayDispatcherJob } from '../src/modules/sales/gateway.js';
+import { simulatedDecision, sampleDelayMs, deliverDueCharges, applyGatewayResult, gatewayDispatcherJob } from '../src/modules/sales/gateway.js';
 import { occupiedSeats } from '../src/modules/sales/seats.js';
 
 // GATEWAY_DELAY_SCALE=0.01 nos gates: 0001 responde em 20–50 ms, 0003 em 300–400 ms.
@@ -36,6 +36,16 @@ test('gateway: tabela de finais do brief', () => {
   assert.deepEqual(simulatedDecision('4000000000000003'), { outcome: 'approved', minMs: 30000, maxMs: 40000 });
   assert.deepEqual(simulatedDecision('4000000000000004'), { outcome: 'declined', minMs: 30000, maxMs: 40000 });
   assert.deepEqual(simulatedDecision('4000000000009999'), { outcome: 'declined', minMs: 2000, maxMs: 5000 });
+});
+
+test('gateway: atraso sorteado dentro do intervalo do brief, com folga para o despacho', () => {
+  for (const card of ['4000000000000001', '4000000000000003']) {
+    const d = simulatedDecision(card);
+    for (let i = 0; i < 2000; i += 1) {
+      const ms = sampleDelayMs(d);
+      assert.ok(ms >= d.minMs && ms <= d.maxMs - 700, `${card}: ${ms}`);
+    }
+  }
 });
 
 test('F03-C1/CX-03: rascunho fora da vitrine; publicado aparece com vagas', async () => {

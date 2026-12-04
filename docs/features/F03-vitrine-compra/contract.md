@@ -3,7 +3,7 @@
 ## Pré-requisitos de ambiente
 - `./scripts/up.sh` com `GATEWAY_DELAY_SCALE` **não** definido (padrão 1 — tempos do brief).
 - Variáveis/funções de `docs/features/README.md`. Criar e publicar eventos como A (contrato F02).
-- Cadastrar participante novo: `curl -s -c /tmp/n.txt -X POST $WEB/signup -d 'name=Nora&email=nora+<ts>@example.com&password=segredo1'`.
+- Cadastrar participante novo: `curl -s -c /tmp/n.txt -X POST $WEB/signup --data-urlencode name=Nora --data-urlencode "email=nora.$(date +%s)@example.com" --data-urlencode password=segredo1`.
 
 ## Itens verificáveis
 
