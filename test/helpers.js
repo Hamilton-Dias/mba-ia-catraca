@@ -88,7 +88,7 @@ export async function createEventViaUi(c, { name = 'Evento', capacity = 2, price
   const res = await c.post('/organizer/events', {
     form: { name, startsAt: localDateTime(days), venue: 'Bar do Teste', capacity: String(capacity), price },
   });
-  if (res.status !== 302) throw new Error(`criação falhou: ${res.status} ${res.text.slice(0, 300)}`);
+  if (res.status !== 303) throw new Error(`criação falhou: ${res.status} ${res.text.slice(0, 300)}`);
   const id = res.location.split('/').pop();
   if (publish) {
     const p = await c.post(`/organizer/events/${id}/publish`);

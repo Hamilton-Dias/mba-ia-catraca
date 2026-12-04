@@ -36,7 +36,7 @@ export function eventsRouter(pool) {
   r.post('/organizer/events', async (req, res) => {
     const { event, errors } = await createEventFor(pool, req.user.id, req.body);
     if (errors) return res.status(422).send(newPage({ user: req.user, errors, values: req.body }));
-    res.redirect(302, `/organizer/events/${event.id}`);
+    res.redirect(303, `/organizer/events/${event.id}`);
   });
 
   r.get('/organizer/events/:id', async (req, res) => {
