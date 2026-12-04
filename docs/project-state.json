@@ -1,6 +1,6 @@
 {
   "project": "catraca",
-  "updatedAt": "2026-12-04T10:47:28Z",
+  "updatedAt": "2026-12-04T11:01:22Z",
   "prd": "docs/prd.md",
   "features": [
     {
@@ -25,10 +25,10 @@
       "id": "F03",
       "name": "Vitrine, compra e pagamento assíncrono",
       "wave": "W3",
-      "status": "planned",
+      "status": "done",
       "branch": "feature/F03-vitrine-compra",
-      "pr": null,
-      "latestEvaluation": null
+      "pr": "https://github.com/Hamilton-Dias/mba-ia-catraca/pull/3",
+      "latestEvaluation": "docs/features/F03-vitrine-compra/evaluations/2026-12-04-1100-aprovado.md"
     },
     {
       "id": "F04",
