@@ -1,5 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { setupTestApp, loginAs, createEventViaUi } from './helpers.js';
 import { gatewayDispatcherJob } from '../src/modules/sales/gateway.js';
 import { parsePurchaseBody } from '../src/modules/partner-api/validation.js';
@@ -56,6 +57,12 @@ const listEvents = async () => (await api('GET', '/events')).json;
 const findListed = async (id) => (await listEvents()).find((e) => e.id === id);
 const buy = (eventId, body = { buyerEmail: 't2@example.com', cardNumber: CARD }, opts) =>
   api('POST', `/events/${eventId}/purchases`, { json: body, ...opts });
+
+const waitFor = async (fn, timeoutMs = 3000) => {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) { if (await fn()) return true; await sleep(20); }
+  return false;
+};
 
 test('F04-C1/CX-04: rascunho ausente; publicado listado com os campos exatos do contrato', async () => {
   const id = await createEventViaUi(a, { name: 'API Rascunho', capacity: 2, price: '100,00' });
@@ -168,4 +175,68 @@ test('F04-C5: as três rotas exigem X-Api-Key válida', async () => {
     }
   }
   assert.equal((await t.pool.query('SELECT count(*)::int n FROM tickets WHERE event_id=$1', [id])).rows[0].n, 1);
+});
+
+test('F04-C6: 30 compras simultâneas via HTTP em lotação 5 → 5×202 e 25×409, em 3 eventos novos', async () => {
+  for (let round = 1; round <= 3; round += 1) {
+    const id = await createEventViaUi(a, { name: `Rajada ${round}`, capacity: 5, publish: true });
+    const results = await Promise.all(Array.from({ length: 30 }, (_, i) =>
+      buy(id, { buyerEmail: `rajada${round}.${i}@example.com`, cardNumber: '4000000000000003' })));
+    const count = (s) => results.filter((r) => r.status === s).length;
+    assert.equal(count(202), 5, `rodada ${round}`);
+    assert.equal(count(409), 25, `rodada ${round}`);
+    for (const r of results.filter((x) => x.status === 409)) assert.deepEqual(r.json, { error: 'sold_out' });
+    const { rows } = await t.pool.query(
+      `SELECT count(*)::int n FROM tickets WHERE event_id=$1 AND status IN ('pending','confirmed')`, [id]);
+    assert.equal(rows[0].n, 5);
+    assert.equal((await findListed(id)).availableSeats, 0);
+  }
+});
+
+const signupParticipant = async () => {
+  const c = t.client();
+  const email = `p.${Date.now()}${Math.random().toString(36).slice(2, 6)}@example.com`;
+  assert.equal((await c.post('/signup', { form: { name: 'Part', email, password: 'segredo1' } })).status, 302);
+  return c;
+};
+
+test('CX-05: vitrine e API dividem a mesma lotação (nos dois sentidos)', async () => {
+  const p = await signupParticipant();
+  // Vitrine ocupa → API esgotada.
+  const e1 = await createEventViaUi(a, { capacity: 1, publish: true });
+  assert.equal((await p.post(`/events/${e1}/purchase`, { form: { cardNumber: '4000000000000003' } })).status, 303);
+  assert.match((await t.client().get(`/events/${e1}`)).text, /Ingressos esgotados/);
+  const r1 = await buy(e1);
+  assert.equal(r1.status, 409);
+  assert.deepEqual(r1.json, { error: 'sold_out' });
+  // API ocupa (pendente) → vitrine esgotada.
+  const e2 = await createEventViaUi(a, { capacity: 1, publish: true });
+  assert.equal((await buy(e2, { buyerEmail: 'api@example.com', cardNumber: '4000000000000003' })).status, 202);
+  assert.match((await t.client().get(`/events/${e2}`)).text, /Ingressos esgotados/);
+  assert.equal((await p.post(`/events/${e2}/purchase`, { form: { cardNumber: CARD } })).status, 409);
+});
+
+test('CX-05: ingresso da vitrine consultável pela API com o status vindo do gateway', async () => {
+  const p = await signupParticipant();
+  const id = await createEventViaUi(a, { capacity: 3, publish: true });
+  await p.post(`/events/${id}/purchase`, { form: { cardNumber: '4000000000000001' } });
+  await p.post(`/events/${id}/purchase`, { form: { cardNumber: '4000000000000002' } });
+  const { rows } = await t.pool.query(
+    `SELECT t.id, c.card_last4 FROM tickets t JOIN gateway_charges c ON c.ticket_id = t.id
+     WHERE t.event_id=$1 AND t.channel='storefront'`, [id]);
+  assert.equal(rows.length, 2);
+  const expected = { '0001': 'confirmed', '0002': 'declined' };
+  for (const { id: ticketId, card_last4 } of rows) {
+    assert.ok(await waitFor(async () => (await api('GET', `/tickets/${ticketId}`)).json.status === expected[card_last4]), card_last4);
+    const res = await api('GET', `/tickets/${ticketId}`);
+    assert.equal(res.status, 200);
+    assert.equal(res.json.eventId, id);
+    assert.equal(res.json.checkedIn, false);
+  }
+});
+
+test('API: ingresso comprado pela API é confirmado pelo gateway (0001)', async () => {
+  const id = await createEventViaUi(a, { capacity: 1, publish: true });
+  const { ticketId } = (await buy(id)).json;
+  assert.ok(await waitFor(async () => (await api('GET', `/tickets/${ticketId}`)).json.status === 'confirmed'));
 });
