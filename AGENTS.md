@@ -55,6 +55,8 @@ os testes usam `0.01`). Atrás de proxy TLS: `CATRACA_BUILD_NETWORK=host`, `HTTP
 | Modelo de relatório de avaliação | `docs/evaluation-template.md` |
 | Estado do projeto | `docs/project-state.json` |
 | Guia de execução da wave paralela | `docs/parallel-wave.md` |
+| Fluxo do avaliador automatizado | `e2e/evaluator-flow.mjs` |
+| Verificação final na `main` (clone limpo) | `docs/final-verification.md` |
 | README (como rodar, credenciais, decisões, PRs da wave paralela) | `README.md` |
 
 ## Credenciais da seed (modo local)
