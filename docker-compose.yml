@@ -1,0 +1,50 @@
+# Ambiente local da Catraca: `./scripts/up.sh` sobe, `./scripts/down.sh` derruba.
+name: catraca
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: catraca
+      POSTGRES_PASSWORD: catraca
+      POSTGRES_DB: catraca
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catraca -d catraca"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build:
+      context: .
+      target: app
+      network: ${CATRACA_BUILD_NETWORK:-default}
+      args:
+        - HTTPS_PROXY
+      secrets:
+        - npm_ca
+    environment:
+      DATABASE_URL: postgres://catraca:catraca@db:5432/catraca
+      PORT: "3000"
+      PARTNER_API_KEY: ${PARTNER_API_KEY:-catraca-parceiro-2026}
+      GATEWAY_MODE: simulated
+      GATEWAY_DELAY_SCALE: ${GATEWAY_DELAY_SCALE:-1}
+    ports:
+      - "${CATRACA_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+volumes:
+  db-data:
+
+secrets:
+  npm_ca:
+    file: ${CATRACA_NPM_CA_FILE:-./scripts/empty-ca.pem}

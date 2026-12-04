@@ -1,0 +1,14 @@
+{
+  "project": "catraca",
+  "updatedAt": "2026-12-04T10:50:00Z",
+  "prd": "docs/prd.md",
+  "features": [
+    { "id": "F01", "name": "Contas, sessão e controle de acesso", "wave": "W1", "status": "planned", "branch": "feature/F01-contas-acesso", "pr": null, "latestEvaluation": null },
+    { "id": "F02", "name": "Gestão de eventos do organizador", "wave": "W2", "status": "planned", "branch": "feature/F02-gestao-eventos", "pr": null, "latestEvaluation": null },
+    { "id": "F03", "name": "Vitrine, compra e pagamento assíncrono", "wave": "W3", "status": "planned", "branch": "feature/F03-vitrine-compra", "pr": null, "latestEvaluation": null },
+    { "id": "F04", "name": "API de parceiros", "wave": "W4", "status": "planned", "branch": "feature/F04-api-parceiros", "pr": null, "latestEvaluation": null },
+    { "id": "F05", "name": "Check-in", "wave": "W4", "status": "planned", "branch": "feature/F05-check-in", "pr": null, "latestEvaluation": null },
+    { "id": "F06", "name": "Cancelamento de evento", "wave": "W5", "status": "planned", "branch": "feature/F06-cancelamento", "pr": null, "latestEvaluation": null },
+    { "id": "F07", "name": "Painel do evento", "wave": "W6", "status": "planned", "branch": "feature/F07-painel", "pr": null, "latestEvaluation": null }
+  ]
+}
