@@ -69,3 +69,30 @@ export class HttpClient {
   get(path, opts) { return this.request('GET', path, opts); }
   post(path, opts) { return this.request('POST', path, opts); }
 }
+
+/** "AAAA-MM-DDTHH:MM" em horário de Brasília, deslocado `days` dias de agora. */
+export function localDateTime(days) {
+  const d = new Date(Date.now() + days * 86_400_000 - 3 * 3_600_000);
+  return d.toISOString().slice(0, 16);
+}
+
+export async function loginAs(t, email, password = 'catraca123') {
+  const c = t.client();
+  const res = await c.post('/login', { form: { email, password } });
+  if (res.status !== 302) throw new Error(`login falhou para ${email}: ${res.status}`);
+  return c;
+}
+
+/** Cria (e opcionalmente publica) um evento pela interface; devolve o id. */
+export async function createEventViaUi(c, { name = 'Evento', capacity = 2, price = '100,00', days = 30, publish = false } = {}) {
+  const res = await c.post('/organizer/events', {
+    form: { name, startsAt: localDateTime(days), venue: 'Bar do Teste', capacity: String(capacity), price },
+  });
+  if (res.status !== 303) throw new Error(`criação falhou: ${res.status} ${res.text.slice(0, 300)}`);
+  const id = res.location.split('/').pop();
+  if (publish) {
+    const p = await c.post(`/organizer/events/${id}/publish`);
+    if (p.status !== 303) throw new Error(`publicação falhou: ${p.status}`);
+  }
+  return id;
+}

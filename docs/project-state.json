@@ -1,6 +1,6 @@
 {
   "project": "catraca",
-  "updatedAt": "2026-12-04T10:41:40Z",
+  "updatedAt": "2026-12-04T10:47:28Z",
   "prd": "docs/prd.md",
   "features": [
     {
@@ -16,10 +16,10 @@
       "id": "F02",
       "name": "Gestão de eventos do organizador",
       "wave": "W2",
-      "status": "planned",
+      "status": "done",
       "branch": "feature/F02-gestao-eventos",
-      "pr": null,
-      "latestEvaluation": null
+      "pr": "https://github.com/Hamilton-Dias/mba-ia-catraca/pull/2",
+      "latestEvaluation": "docs/features/F02-gestao-eventos/evaluations/2026-12-04-1046-aprovado.md"
     },
     {
       "id": "F03",
