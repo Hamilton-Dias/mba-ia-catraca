@@ -9,12 +9,16 @@ export function escapeHtml(value) {
     .replaceAll("'", '&#39;');
 }
 
-/** Template tag: interpola valores escapados; use raw() para HTML já confiável. */
+/**
+ * Template tag: interpola valores escapados e devolve HTML "seguro" (não é escapado de novo
+ * quando aninhado em outro html``). Use raw() para HTML já confiável vindo de fora.
+ */
 export function html(strings, ...values) {
-  return strings.reduce((acc, str, i) => {
+  const out = strings.reduce((acc, str, i) => {
     if (i >= values.length) return acc + str;
     return acc + str + renderValue(values[i]);
   }, '');
+  return raw(out);
 }
 
 function renderValue(v) {
@@ -24,7 +28,7 @@ function renderValue(v) {
   return escapeHtml(v);
 }
 
-export const raw = (s) => ({ __raw: String(s) });
+export const raw = (s) => ({ __raw: String(s), toString() { return this.__raw; } });
 
 export function layout({ title, user, body }) {
   const nav = user

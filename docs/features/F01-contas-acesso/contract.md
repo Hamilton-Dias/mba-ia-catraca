@@ -7,7 +7,7 @@
 
 | Item | Como verificar | Esperado |
 |---|---|---|
-| F01-K1 | `curl -s -c /tmp/n.txt -X POST $WEB/signup -d 'name=Nina&email=nina1@example.com&password=segredo1' -o /dev/null -w '%{http_code} %{redirect_url}'` e depois `curl -s -b /tmp/n.txt $WEB/my-tickets` | `302` para `/`; a página mostra "Olá, Nina" |
+| F01-K1 | `curl -s -c /tmp/n.txt -X POST $WEB/signup -d 'name=Nina&email=nina1@example.com&password=segredo1' -o /dev/null -w '%{http_code} %{redirect_url}'` e depois `curl -s -b /tmp/n.txt $WEB/` | `302` para `/`; a página mostra `<span>Olá, Nina (participante)</span>` (HTML não escapado) e o botão `Sair` dentro de `<form method="post" action="/logout"` |
 | F01-K2 | Repetir o cadastro com o mesmo e-mail; cadastrar com `email=invalido` | `422` e texto `E-mail já cadastrado`; `422` e `E-mail inválido` |
 | F01-K3 | `POST /login` com senha errada para `org.a@catraca.dev` | `401` e `E-mail ou senha inválidos` |
 | F01-K4 | Login válido de `org.a@catraca.dev`, `GET /organizer/events` com o cookie; depois `POST /logout` e repetir o GET | `200` antes; após logout `302` para `/login…` |

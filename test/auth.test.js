@@ -19,7 +19,9 @@ test('F01-C1: cadastro de participante cria sessão e mostra o nome', async () =
   assert.equal(res.status, 302);
   assert.equal(res.location, '/');
   const home = await c.get('/');
-  assert.match(home.text, /Olá, Nina/);
+  assert.match(home.text, /<span>Olá, Nina \(participante\)<\/span>/);
+  assert.match(home.text, /<form method="post" action="\/logout"/);
+  assert.doesNotMatch(home.text, /&lt;span&gt;/);
   const { rows } = await t.pool.query(`SELECT role, email FROM users WHERE email = 'nina1@example.com'`);
   assert.deepEqual(rows, [{ role: 'participant', email: 'nina1@example.com' }]);
 });
